@@ -9,6 +9,14 @@ Nous sommes l'équipe de recherche macro d'une société de gestion (fictive) qu
 obligataires en euros. Notre interlocuteur est le directeur des investissements (CIO) : il préside le
 comité d'investissement et signe le seuil d'alerte. L'utilisateur au quotidien est le gérant taux.
 
+Dans cette équipe, chacun tient le rôle le plus proche de son parcours :
+
+| Membre | Rôle dans l'équipe macro | Rôle dans le projet |
+|---|---|---|
+| Antonin Cazals | quant, il construit et calibre le modèle d'alerte | Modèle |
+| Jacques Mougeot | ingénieur data passé par un desk taux, il tient la chaîne de données, le dépôt et le coût des couvertures | Données |
+| Adam Gouasmi | économiste, il choisit les variables, lit le contexte BCE et rédige la note au CIO | Revue |
+
 Autres personas possibles : la direction ALM d'une banque (dépôts et prêts à taux fixe), la trésorerie d'un
 assureur vie, ou un acheteur industriel qui négocie des contrats indexés.
 
@@ -58,7 +66,11 @@ qui est la décision servie.
 - **Naïf** : la règle de tendance ci-dessus, chiffrée.
 - **Meilleur**, au jalon 2 : une régression logistique sur une dizaine de variables publiées avant la décision, seuillée par les coûts d'erreur. Variante : une OLS qui prédit la variation du glissement annuel à six mois.
 - **Lourd**, pour la présentation finale : un gradient boosting (XGBoost) sur le panel, comparé à la logistique en validation glissante (*walk-forward*), avec l'explication des alertes (SHAP).
-- **Qui fait quoi** : un rôle Données (téléchargement, dates de publication, carte des fuites), un rôle Modèle, un rôle Revue (tests, reproductibilité, mémo au CIO).
+- **Qui fait quoi** :
+  - Données, Jacques : téléchargement par API, dates de publication de chaque variable, carte des fuites, `make reproduce`.
+  - Modèle, Antonin : la logistique au jalon 2, le boosting ensuite, la validation glissante et le seuil par les coûts.
+  - Revue, Adam : le choix des variables économiques, la variante OLS, la lecture des épisodes (2008, 2021-2022), les garde-fous et la note au CIO.
+  - Chacun relit la pull request d'un autre avant fusion.
 
 ## Ce que le projet ne fait pas
 
@@ -74,6 +86,10 @@ qui est la décision servie.
 
 ## Qui nous sommes vraiment
 
-- Membre 1 : *parcours, métier visé, pourquoi ce track, centres d'intérêt (à compléter)*.
-- Membre 2 : *à compléter*.
-- Membre 3 : *à compléter*.
+Trois étudiants de Centrale Méditerranée entrés en 2023, option DDEFI.
+
+- **Antonin Cazals**, rôle Modèle. Parcours : classes préparatoires MPSI puis MP* au lycée Masséna, ingénieur Centrale Méditerranée en mathématiques et statistiques, et depuis 2025 le master Mathématiques de la finance et des données de l'École des Ponts (ex DEA Lamberton). Métier visé : la finance quantitative. Pourquoi ce track : passer des probabilités à un modèle tenu sur des données réelles, avec un coût d'erreur.
+- **Jacques Mougeot**, rôle Données. Parcours : classes préparatoires au lycée Champollion, ingénieur Centrale Méditerranée (finance mathématique, économie, informatique), assistant de recherche à McMaster (Agda, programmes vérifiés), stage de recherche quantitative taux et options chez Aurel BGC (modèles de courbe et de volatilité, nettoyage de données de marché), co-fondateur d'Azerit depuis 2026, qui trouve des ingénieurs par leur code. Métier visé : la recherche quantitative ou la création d'entreprise dans la data. Pourquoi ce track : relier les données de marché aux décisions qu'elles servent. Centres d'intérêt : l'investissement (responsable du pôle investissement de Centrale Méditerranée Finance), le tutorat (Échanges Phocéens).
+- **Adam Gouasmi**, rôle Revue. Parcours : ingénieur Centrale Méditerranée spécialisé en économie, double diplôme avec le master Expertise en affaires internationales de Sciences Po Aix (2025-2027), assistant de recherche à l'École de santé publique de l'Université de Montréal (Stata), au Cercle des économistes en 2026. Métier visé : l'économie appliquée et les affaires internationales. Pourquoi ce track : mettre des chiffres sous les questions de politique économique. Centres d'intérêt : la presse étudiante (vice-président de La Tribune de Centrale Marseille), l'entrepreneuriat (statut étudiant entrepreneur, PÉPITE Provence), le tutorat (Échanges Phocéens).
+
+Ce qui nous réunit sur ce sujet : l'inflation de 2021-2022, que les marchés et les banques centrales ont vue trop tard. Elle se trouve au croisement de nos trois parcours : le modèle, les marchés de taux et la macroéconomie.
