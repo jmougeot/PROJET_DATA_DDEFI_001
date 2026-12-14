@@ -84,9 +84,7 @@ qui est la décision servie.
 2. Que coûte une accélération ratée ? Hypothèse de départ : trois fois une fausse alerte.
 3. Le seuil de 0,5 point en six mois est-il le bon ? Avec 1 point, il ne reste que 7 épisodes en zone euro (12 % des mois).
 
-## Qui nous sommes vraiment
-
-Trois étudiants de Centrale Méditerranée entrés en 2023, option DDEFI.
+## Qui nous sommes
 
 - **Antonin Cazals**, rôle Modèle. Parcours : classes préparatoires MPSI puis MP* au lycée Masséna, ingénieur Centrale Méditerranée en mathématiques et statistiques, et depuis 2025 le master Mathématiques de la finance et des données de l'École des Ponts (ex DEA Lamberton). Métier visé : la finance quantitative. Pourquoi ce track : passer des probabilités à un modèle tenu sur des données réelles, avec un coût d'erreur.
 - **Jacques Mougeot**, rôle Données. Parcours : classes préparatoires au lycée Champollion, ingénieur Centrale Méditerranée (finance mathématique, économie, informatique), assistant de recherche à McMaster (Agda, programmes vérifiés), stage de recherche quantitative taux et options chez Aurel BGC (modèles de courbe et de volatilité, nettoyage de données de marché), co-fondateur d'Azerit depuis 2026, qui trouve des ingénieurs par leur code. Métier visé : la recherche quantitative ou la création d'entreprise dans la data. Pourquoi ce track : relier les données de marché aux décisions qu'elles servent. Centres d'intérêt : l'investissement (responsable du pôle investissement de Centrale Méditerranée Finance), le tutorat (Échanges Phocéens).
