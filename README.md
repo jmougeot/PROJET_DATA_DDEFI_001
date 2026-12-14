@@ -13,9 +13,10 @@ Le détail de la décision servie (cible, métrique, garde-fous, données, plan)
 
 | Membre | GitHub | Rôle | Ce qu'il tient |
 |---|---|---|---|
-| Antonin Cazals | `acazals` | Modèle | la régression logistique, le gradient boosting, la validation glissante, le seuil par les coûts |
+| Antonin Cazals | `acazals` | Modèle | la régression logistique, la validation glissante, le seuil par les coûts |
 | Jacques Mougeot | `jmougeot` | Données | le téléchargement par API, les dates de publication, la carte des fuites, le dépôt |
 | Adam Gouasmi | `AdmGi` | Revue | le choix des variables économiques, la variante OLS, les garde-fous, la note au CIO |
+| Julien Pavassier | `pavass06` | Modèle | le gradient boosting, le coût des couvertures en points de base |
 
 ## La cible et la règle à battre
 
