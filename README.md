@@ -1,75 +1,94 @@
+# Alerte sur l'accélération de l'inflation en zone euro
 
-Jackouille
+Groupe 5, cours de machine learning, option DDEFI, Centrale Méditerranée (2026-2027).
 
+Chaque mois, à la publication de l'inflation (IPCH) de la zone euro, un gérant de portefeuilles obligataires
+doit-il déclencher une couverture contre l'inflation pour les six mois suivants ? Le projet construit
+l'alerte qui l'aide à décider : la probabilité que l'inflation accélère d'au moins 0,5 point en six mois.
 
----
+Le détail de la décision servie (cible, métrique, garde-fous, données, plan) est dans
+[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md).
 
-# Le gabarit du cours : score de défaut (fil rouge)
+## L'équipe
 
-Prédit, pour chaque client d'une banque, la probabilité qu'il fasse défaut le mois prochain,
-pour aider un analyste crédit à décider : accorder, refuser, ou revoir à la main.
+| Membre | GitHub | Rôle | Ce qu'il tient |
+|---|---|---|---|
+| Antonin Cazals | `acazals` | Modèle | la régression logistique, la validation glissante, le seuil par les coûts |
+| Jacques Mougeot | `jmougeot` | Données | le téléchargement par API, les dates de publication, la carte des fuites, le dépôt |
+| Adam Gouasmi | `AdmGi` | Revue | le choix des variables économiques, la variante OLS, les garde-fous, la note au CIO |
+| Julien Pavassier | `pavass06` | Modèle | le gradient boosting, le coût des couvertures en points de base |
 
-Données : « Default of Credit Card Clients » (UCI, 30 000 clients taïwanais, 2005, licence CC BY 4.0).
-Elles ne sont pas dans le dépôt : un script les télécharge et vérifie leur empreinte.
+## La cible et la règle à battre
+
+`acceleration` vaut 1 si le glissement annuel de l'IPCH dans six mois dépasse celui du mois de la décision
+d'au moins 0,5 point. On la prédit le jour de la publication, on la connaît six mois plus tard.
+
+Sans modèle, on suit la tendance : alerte si le glissement annuel a déjà pris 0,5 point sur les six derniers
+mois. C'est la règle naïve, et c'est la barre :
+
+| Échantillon | Mois évalués | Taux de base | Précision | Rappel |
+|---|---|---|---|---|
+| Zone euro (1997-2025) | 336 | 23,8 % | 42,5 % | 42,5 % |
+| Panel de 21 pays membres | 7 166 | 33,1 % | 43,5 % | 43,2 % |
+
+Elle rate plus d'une accélération sur deux : elle sonne quand l'accélération est déjà là. La zone euro seule
+ne compte que 13 épisodes en 29 ans, donc on apprend sur le panel des 21 pays et on juge sur la zone euro.
 
 ## Lancer
 
+Python 3.10 ou plus, bibliothèque standard seulement, aucune clé :
+
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
-pip install -r requirements.lock
-make reproduce        # télécharge, coupe, entraîne, mesure : metrics.json
-make test             # les cinq tests, moins d'une minute
+python scripts/episodes.py
 ```
 
-`make reproduce` doit donner deux fois les mêmes chiffres, chez vous et chez l'équipe qui vous audite.
-Si ce n'est pas le cas, l'un des quatre a bougé : données, code, graine, environnement.
+Le script télécharge l'IPCH sur le portail de données de la BCE et affiche les chiffres du tableau ci-dessus :
+
+```
+Zone euro : 1997-01 à 2025-12, 348 mois, 13 épisodes
+Règle naïve, zone euro : {'mois': 336, 'taux de base': 0.238, 'précision': 0.425, 'rappel': 0.425}
+Règle naïve, panel de 21 pays : {'mois': 7166, 'taux de base': 0.331, 'précision': 0.435, 'rappel': 0.432}
+```
+
+Les chiffres bougent quand la BCE publie un nouveau mois. Si Python refuse le certificat du portail
+(`CERTIFICATE_VERIFY_FAILED`, fréquent sur macOS) : `pip install certifi`, puis
+`SSL_CERT_FILE=$(python -m certifi) python scripts/episodes.py`.
 
 ## Où est quoi
 
-| Dossier | Contenu |
+| Fichier | Contenu |
 |---|---|
-| `docs/cahier-des-charges.md` | la décision servie, en six lignes ; modifié par pull request |
-| `docs/git-branches.md` | comment on travaille à plusieurs : branches, pull requests, revue, conflits, tags |
-| `DECISIONS.md` | le journal : une entrée datée par décision, avec l'alternative rejetée |
-| `data/README.md` | l'origine des données, la licence, l'empreinte SHA-256 |
-| `src/credit/` | le code qui compte : `data`, `split`, `features`, `model`, `evaluate`, `compare` |
-| `batch/` | les scripts de traitement par lots : préparer, entraîner, prédire, évaluer |
-| `notebooks/` | `00_guide.ipynb` (ce qui est à faire et ce qu'il ne faut pas faire), `01_exploration.ipynb`, `02_pourquoi-et-robustesse.ipynb` |
-| `tests/` | treize tests : contrat de schéma, coupe figée, propriétés du modèle, robustesse |
-| `app/` | une interface minimale : on entre un client, le modèle répond |
-| `config.yaml` | la graine, les coûts d'erreur, le seuil |
-| `metrics.json`, `compare.json` | ce que `make reproduce` et `make compare` produisent |
+| [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md) | la persona, la question, les six lignes, le plan, qui nous sommes ; modifié par pull request |
+| [`scripts/episodes.py`](scripts/episodes.py) | la cible, la règle naïve et le compte des épisodes, sur les données de la BCE |
 
-## Les trois modèles
+## Les jalons
 
-| Niveau | Modèle | Où | Quand |
-|---|---|---|---|
-| naïf | le taux de base, 22,1 % pour tout le monde | `credit.model.naive` | fourni |
-| meilleur | régression logistique calibrée, seuillée par les coûts | `credit.model.train` | fourni, à défendre au jalon 1 |
-| lourd | gradient boosting (XGBoost) comparé honnêtement | `credit.model.heavy` | **à vous**, jalon 2 |
-
-Le modèle lourd n'est pas écrit : la fonction existe et vous dit quoi faire. C'est le travail du jalon 2.
-
-## Pourquoi un modèle, et comment on sait qu'il tient
-
-Avant tout machine learning, une banque refuse déjà les clients en retard. Le modèle doit faire mieux que cette règle, en euros, et le prouver. Sur la validation, avec un refus à tort à 600 € :
-
-| Coût d'un défaut accepté | Meilleure règle métier (PAY_0 ≥ 1) | Logistique au meilleur seuil |
+| Jalon | Contenu | État |
 |---|---|---|
-| 600 € | 133 € par dossier | 112 € |
-| 1 500 € | 227 € | 226 € |
-| 4 500 € (config.yaml) | 541 €, mais « refuser tout le monde » fait 467 € | 460 € |
+| 1 | cahier des charges, règle naïve chiffrée | sur `main` |
+| 2 | une OLS ou une classification simple : panel de données, régression logistique seuillée par les coûts, comparée à la règle naïve | en cours, branche `jalon-2-donnees`, à rendre le 26 janvier 2027 |
+| Final | gradient boosting sur le panel, validation glissante, explication des alertes | à venir |
 
-Le modèle bat la règle à chaque niveau de coût, de peu ; à 4 500 €, il fait à peine mieux que refuser tout le monde. **L'intérêt d'un modèle dépend des coûts d'erreur** : c'est au comité de les donner, et c'est au jalon 2 de faire mieux. Le détail, avec l'intervalle de confiance de l'AUC et six tests de robustesse (bruit, monotonie, valeurs absurdes, rééchantillonnage, tranches, dérive), est dans `notebooks/02_pourquoi-et-robustesse.ipynb` et `tests/test_robustness.py`.
+## Les données
 
-## Règles du dépôt
+Portail de données de la BCE (`data-api.ecb.europa.eu`), jeu `ICP` : glissement annuel mensuel de l'IPCH,
+série `M.{zone}.N.000000.4.ANR`, zone euro (`U2`) et 21 pays membres, depuis janvier 1997. Réutilisation
+libre avec citation de la source. Les données ne sont pas dans le dépôt : le script les télécharge.
 
-- Les notebooks importent `src/credit`, ils ne le recopient pas.
-- Tout ce qui est appris (moyennes, coefficients, seuil) l'est sur le pli d'entraînement, jamais sur le jeu entier.
-- Le jeu de test ne se lit qu'une fois, à `make compare`, quand la règle du champion est écrite dans `DECISIONS.md`.
-- La variable `SEX` n'entre pas dans le modèle (garde-fou, directive 2004/113/CE) ; `MARRIAGE` est autorisée avec audit d'équité.
-- L'IA peut écrire du code ici ; à l'oral, vous devez pouvoir expliquer chaque ligne.
+## Comment on travaille
+
+Une branche par tâche, une pull request relue par un autre membre avant fusion, personne ne pousse sur `main`.
+Le jeu de test (2019-2025, avec le choc de 2021-2022) ne se lit qu'une fois.
+
+## Références
+
+- Atkeson, A. et Ohanian, L. E. (2001). Are Phillips Curves Useful for Forecasting Inflation? *Federal Reserve Bank of Minneapolis Quarterly Review*, 25(1), 2-11. [doi:10.21034/qr.2511](https://doi.org/10.21034/qr.2511). Une prévision naïve de l'inflation fait aussi bien que les courbes de Phillips : on chiffre le naïf avant tout modèle.
+- Ciccarelli, M. et Mojon, B. (2010). Global Inflation. *Review of Economics and Statistics*, 92(3), 524-535. [doi:10.1162/REST_a_00008](https://doi.org/10.1162/REST_a_00008). L'inflation des pays suit largement un facteur commun : apprendre sur un panel de pays a du sens.
+- Chahad, M., Hofmann-Drahonsky, A.-C., Meunier, B., Page, A. et Tirpák, M. (2022). What explains recent errors in the inflation projections of Eurosystem and ECB staff? *Bulletin économique de la BCE*, 3/2022, encadré 5. [Texte](https://www.ecb.europa.eu/press/economic-bulletin/focus/2022/html/ecb.ebbox202203_05~6d1fb8f5b0.en.html). Les erreurs de 2021-2022 viennent aux trois quarts des hypothèses, surtout les prix de l'énergie : d'où nos variables d'énergie.
+- Sarlin, P. (2013). On policymakers' loss functions and the evaluation of early warning systems. *Economics Letters*, 119(1), 1-7. [doi:10.1016/j.econlet.2012.12.030](https://doi.org/10.1016/j.econlet.2012.12.030). Une alerte est utile si elle bat « toujours alerter » et « jamais alerter », selon le poids que le décideur donne à chaque erreur : d'où le seuil par les coûts.
+- Saito, T. et Rehmsmeier, M. (2015). The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets. *PLOS ONE*, 10(3), e0118432. [doi:10.1371/journal.pone.0118432](https://doi.org/10.1371/journal.pone.0118432). Quand les positifs sont minoritaires, on lit la courbe précision-rappel : d'où la PR-AUC.
+- Medeiros, M. C., Vasconcelos, G. F. R., Veiga, Á. et Zilberman, E. (2021). Forecasting Inflation in a Data-Rich Environment: The Benefits of Machine Learning Methods. *Journal of Business & Economic Statistics*, 39(1), 98-119. [doi:10.1080/07350015.2019.1637745](https://doi.org/10.1080/07350015.2019.1637745). Les méthodes à base d'arbres battent les références sur l'inflation américaine : d'où le modèle lourd.
 
 ## Licence
 
-Code : MIT. Données : CC BY 4.0, Yeh et Lien (2009), UCI Machine Learning Repository.
+Code : [MIT](LICENSE). Données : Banque centrale européenne, portail de données de la BCE (jeu `ICP`).
